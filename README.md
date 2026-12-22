@@ -2,7 +2,7 @@
 
 A one-button stealth game. You are a fox, the farmer has a torch, and the hens are on the far side of the yard.
 
-**Try it:** https://oma-afox.github.io/arthur-fox-consulting/experiments/henhouse/
+**Try it:** https://afox.im/experiments/henhouse/
 
 ## How it works
 
