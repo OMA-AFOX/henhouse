@@ -16,13 +16,21 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
   transform: translateX(-50%); border-radius: 8px; background: rgba(0, 0, 0, .35); overflow: hidden; pointer-events: none;
 }
 .dawn i { display: block; height: 100%; width: 100%; border-radius: 8px; background: linear-gradient(90deg, #ff8a4c, #ffd27a); transform-origin: left; }
+.hud button { all: unset; cursor: pointer; pointer-events: auto; }
+.hud button:hover { color: #fff; }
+.dawn { opacity: 0; transition: opacity .4s; }
+.playing .dawn { opacity: 1; }
+body::after { content: ""; position: fixed; inset: 0; background: #070b1c; opacity: 0; transition: opacity .32s; pointer-events: none; }
+body.fade::after { opacity: 1; }
 .panel {
-  position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px));
-  padding: 28px 28px 24px; text-align: center; background: rgba(13, 20, 46, .9); border-radius: 22px;
+  position: fixed; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 13vh 0 max(9vh, 60px);
+  display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; text-shadow: 0 2px 14px rgba(8, 12, 34, .85);
 }
+.panel > * { pointer-events: auto; }
+.panel button { margin-top: auto; }
 .panel[hidden] { display: none; }
-h1 { margin: 0 0 8px; font-size: 40px; line-height: 1.05; letter-spacing: -.02em; }
-p { margin: 0 0 20px; color: #dbe2fb; }
+h1 { margin: 0 0 10px; font-size: clamp(58px, 13vw, 104px); line-height: 1.05; letter-spacing: -.02em; }
+p { margin: 0; color: #eef1ff; font-size: 19px; max-width: 26em; }
 button {
   font: inherit; font-size: 18px; color: #2a1206; background: #ff8a4c; border: 0; border-radius: 14px; padding: 13px 26px; cursor: pointer;
 }
