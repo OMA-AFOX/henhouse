@@ -1,0 +1,8 @@
+{
+  "name": "henhouse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #101a3a; }
+body {
+  color: #fdf3df;
+  font: 600 16px/1.45 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.home, .hud { position: fixed; top: calc(16px + env(safe-area-inset-top)); font-size: 14px; }
+.home { left: 18px; color: #c9d3f5; text-decoration: none; padding: 6px 0; }
+.home:hover { color: #fff; }
+.hud { right: 18px; display: flex; gap: 18px; color: #c9d3f5; padding: 6px 0; pointer-events: none; }
+.hud b { color: #ffb347; font-size: 17px; }
+.dawn {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); width: min(320px, 70vw); height: 8px;
+  transform: translateX(-50%); border-radius: 8px; background: rgba(0, 0, 0, .35); overflow: hidden; pointer-events: none;
+}
+.dawn i { display: block; height: 100%; width: 100%; border-radius: 8px; background: linear-gradient(90deg, #ff8a4c, #ffd27a); transform-origin: left; }
+.panel {
+  position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px));
+  padding: 28px 28px 24px; text-align: center; background: rgba(13, 20, 46, .9); border-radius: 22px;
+}
+.panel[hidden] { display: none; }
+h1 { margin: 0 0 8px; font-size: 40px; line-height: 1.05; letter-spacing: -.02em; }
+p { margin: 0 0 20px; color: #dbe2fb; }
+button {
+  font: inherit; font-size: 18px; color: #2a1206; background: #ff8a4c; border: 0; border-radius: 14px; padding: 13px 26px; cursor: pointer;
+}
+button:hover { background: #ffa06b; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+small { display: block; margin-top: 16px; color: #aab6e0; font-weight: 500; font-size: 14px; }
