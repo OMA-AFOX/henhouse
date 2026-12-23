@@ -91,7 +91,7 @@ let last = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
   for (acc += dt; acc >= TICK; acc -= TICK) { if (s.mode === 'play' && Number(s.held) !== (moves.at(-1)?.[1] ?? 0)) moves.push([ticks, Number(s.held)]); step(TICK); ticks++; }
-  world?.draw(s, dt); requestAnimationFrame(frame);
+  sound.hold(s.mode === 'play' ? s.torch : 'away'); world?.draw(s, dt); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -105,6 +105,6 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => { if (e.code === 'Space' && s.mode === 'play') { e.preventDefault(); hold(true); } });
 addEventListener('keyup', (e) => { if (e.code === 'Space') hold(false); });
 $('go').addEventListener('click', start);
-$('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
+$('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); }); if (sound.isMuted()) $('sound').textContent = 'Sound off';
 
 window.__game = s; // handy for tuning from the console

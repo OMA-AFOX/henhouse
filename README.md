@@ -15,7 +15,8 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `main.js`: the rules. The numbers that set the difficulty are in `TUNE` at the top.
 - `scene.js`: the 3D farmyard, lights and cameras. It reads the game and never changes it. Tall screens get a camera behind the fox, wide ones a view from the side.
 - `models.js` and `kit.js`: the fox, farmer, hens, coop and scenery, all built in code.
-- `sound.js`: every sound, made on the spot.
+- `sound.js`: the effects, made on the spot.
+- `music.js` and `tune.mp3`: the background tune, made with the program behind [Tailwind](https://github.com/OMA-AFOX/tailwind)'s soundtrack (`soundtrack/games.py` there).
 - `vendor/three.js`: a cut-down build of [three.js](https://threejs.org) (MIT licence).
 
 ## Run it

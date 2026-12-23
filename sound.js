@@ -1,15 +1,16 @@
-// Every sound is made here on the spot, so there are no audio files.
-let ctx = null, out = null, noise = null, night = null, muted = false;
+// The effects are made here on the spot. The tune is tune.mp3.
+import { playTune, quiet } from './music.js';
+let ctx = null, out = null, noise = null, night = null, tune = null, muted = quiet('henhouse');
 
 export function wake() {
   if (!ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.connect(ctx.destination);
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ctx.destination);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    crickets();
+    crickets(); tune = playTune(ctx, out, { length: 72.4528, volume: 0.4 });
   }
   ctx.resume();
 }
-export function mute(on) { muted = on; if (out) out.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.03); }
+export function mute(on) { muted = on; quiet('henhouse', on); if (out) out.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.03); }
 export const isMuted = () => muted;
 
 function tone(from, to, length, volume, { type = 'sine', wait = 0, pan = 0 } = {}) {
@@ -30,8 +31,10 @@ function crickets() {
   clearInterval(night);
   night = setInterval(() => { if (document.hidden || muted) return; const pan = Math.random() * 1.6 - 0.8, pitch = 4100 + Math.random() * 500; for (let i = 0; i < 3; i++) tone(pitch, pitch * 0.98, 0.05, 0.006, { wait: i * 0.075, pan }); }, 780);
 }
+/** The tune drops when the farmer starts to turn, so the creak is easy to hear, and holds its breath while the torch is on the yard */
+export const hold = (torch) => tune?.(torch === 'away' ? 1 : torch === 'warn' ? 0.4 : 0.6, torch === 'look' ? 700 : 18000, torch === 'away' ? 0.2 : 0.05);
 export const step = (pan) => rustle(0.09, 0.09, 900 + Math.random() * 500, pan);
-export const creak = () => { tone(210, 330, 0.16, 0.07, { type: 'triangle', pan: 0.5 }); tone(260, 420, 0.2, 0.06, { type: 'triangle', wait: 0.17, pan: 0.5 }); };
+export const creak = () => { tone(210, 330, 0.16, 0.12, { type: 'triangle', pan: 0.5 }); tone(260, 420, 0.2, 0.1, { type: 'triangle', wait: 0.17, pan: 0.5 }); };
 export const click = () => { rustle(0.03, 0.16, 3200, 0.5); };
 export const cluck = () => { for (const [i, w] of [0, 0.13, 0.24, 0.42].entries()) tone(i === 3 ? 900 : 620, i === 3 ? 420 : 430, i === 3 ? 0.26 : 0.09, 0.08, { type: 'sawtooth', wait: w, pan: 0.3 }); };
 export const caught = () => { tone(740, 180, 0.5, 0.12, { type: 'square' }); tone(330, 90, 0.8, 0.12, { type: 'sawtooth', wait: 0.08 }); };
