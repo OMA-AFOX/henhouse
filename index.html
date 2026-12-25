@@ -12,17 +12,16 @@
   <body>
     <canvas id="stage" aria-label="A fox creeping across a moonlit farmyard towards a henhouse"></canvas>
     <a class="home" href="../">← Experiments</a>
-    <div class="hud">
-      <button id="sound" type="button">Sound on</button>
-      <span>Hens <b id="hens">0</b></span>
-      <span>Best <b id="best">0</b></span>
-    </div>
+    <div id="pops" aria-hidden="true"></div>
+    <div class="corner"><button id="sound" type="button">Sound on</button></div>
+    <div class="tally"><output id="score">0</output><span id="best"></span></div>
+    <div id="card" role="status"><b></b><span></span></div>
     <div class="dawn" title="Time until dawn"><i id="dawn"></i></div>
     <section class="panel" id="panel">
       <h1 id="title">Henhouse</h1>
-      <p id="text">Hold to creep. Let go to freeze. Don't be moving when the torch comes round.</p>
+      <p id="text">Hold to creep. Let go to freeze. Don’t be moving when the torch comes round.</p>
       <button id="go" type="button">Start the raid</button>
-      <small>Hold the space bar, the mouse or your thumb. Bushes hide you.</small>
+      <small>Hold the space bar, the mouse or your thumb. Stop beside an egg to pocket it.</small>
     </section>
     <script type="module" src="./main.js"></script>
   </body>

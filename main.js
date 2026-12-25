@@ -1,113 +1,71 @@
-// Henhouse: hold to creep, let go to freeze. The rules live here, the 3D world is in scene.js.
-// Progress runs from 0 (the fence) to 1 (the hens), so every screen shape is equally hard.
+// Henhouse: hold to creep, let go to freeze. The rules are in rules.js, the 3D world is in scene.js.
+import { DT, PLACES, raid } from './rules.js';
 import { makeScene } from './scene.js';
 import * as sound from './sound.js';
 import { pausing } from './pause.js';
 import { arcade } from './scores.js';
 
-// Every run starts from one random number and keeps a list of moves, so the scoreboard can play it again to check it.
-const board = arcade('henhouse'), randomSource = (seed) => () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return seed / 4294967296; };
-const TICK = 1 / 60;
-let random = Math.random, moves = [], ticks = 0, acc = 0;
-function ranked() { board.hide(); random = randomSource(board.begin()); moves = []; ticks = 0; acc = 0; }
-
-const TUNE = {
-  speed: 0.115, // progress per second at full creep
-  accel: 9, // how quickly the fox starts and stops
-  caughtSpeed: 0.3, // share of full speed that counts as moving
-  warn: 0.6, // seconds of warning before the torch swings round
-  night: 40, // seconds before dawn
-  away: (level) => [Math.max(0.7, 1.7 - level * 0.12), Math.max(1.3, 3.2 - level * 0.2)],
-  look: (level) => [0.9, Math.min(2.4, 1.5 + level * 0.1)],
+const $ = (id) => document.getElementById(id), canvas = $('stage'), body = document.body.classList, board = arcade('henhouse');
+const KEY = 'henhouse-best-score', store = { get: () => { try { return Number(localStorage.getItem(KEY)) || (Number(localStorage.getItem('henhouse-best')) || 0) * 3; } catch { return 0; } }, set: (n) => { try { localStorage.setItem(KEY, n); } catch { /* private mode */ } } };
+const CARDS = {
+  yard: ['The farmyard', 'Creep when he looks away. Bushes hide you.'],
+  orchard: ['The orchard', 'Dry leaves are loud. Tap, tap, tap to tiptoe.'],
+  meadow: ['The meadow', 'Nowhere to hide, except behind the cow.'],
+  kennel: ['The dog', 'Let him sleep. Stop when his ears go up.'],
+  snow: ['The frozen yard', 'Ice is slippery, so let go early.'],
+  storm: ['The storm', 'Lightning tonight. But look, a golden hen!'],
 };
+// v is where the show has got to: title, play, home (carrying a hen off) or over
+let s = raid(7), moves = [], was = 0, held = false, last = 0, acc = 0, best = store.get(), stride = 0, raids = 0, world = null;
+const v = { mode: 'title', since: 0, back: false, escape: 0, cut: true, held: false, news: [] }; s.raid = 0; s.covers = [0.3, 0.62]; s.eggs = [];
+try { world = makeScene(canvas); } catch (e) { console.error(e); $('text').textContent = 'This game needs 3D graphics, and this browser has them switched off.'; $('go').hidden = true; }
+const resize = () => world?.resize(innerWidth, innerHeight); addEventListener('resize', resize); resize();
+const hud = () => { $('score').textContent = s.score; $('best').textContent = `Best ${best}`; }; hud();
 
-const $ = (id) => document.getElementById(id);
-const store = {
-  get: () => { try { return Number(localStorage.getItem('henhouse-best')) || 0; } catch { return 0; } },
-  set: (v) => { try { localStorage.setItem('henhouse-best', v); } catch { /* private mode */ } },
-};
-const between = ([a, b]) => a + random() * (b - a);
-
-// mode: title, play, caught (a short scene), home (carrying a hen off), over
-const s = { mode: 'title', hens: 0, best: store.get(), x: 0, v: 0, dawn: TUNE.night, night: TUNE.night, held: false, torch: 'away', timer: 1.5, beam: 0, bushes: [0.3, 0.62], since: 0, stride: 0, escape: 0, back: false };
-$('best').textContent = s.best;
-
-let world;
-try { world = makeScene($('stage')); } catch (e) { console.error(e); $('text').textContent = 'This game needs 3D graphics, and this browser has them switched off.'; $('go').hidden = true; }
-const resize = () => world?.resize(innerWidth, innerHeight);
-addEventListener('resize', resize); resize();
-
-function newYard() {
-  Object.assign(s, { x: 0, v: 0, torch: 'away', timer: between(TUNE.away(s.hens)) + 0.4, dawn: TUNE.night, escape: 0, back: false, mode: 'play' });
-  const count = s.hens < 3 ? 2 : 1;
-  s.bushes = Array.from({ length: count }, (_, i) => ((i + 0.35 + random() * 0.4) / count) * 0.8 + 0.08);
-}
+let hide; function card() { const [name, tip] = CARDS[s.place], again = s.hens >= PLACES.length; $('card').children[0].textContent = again ? `${name}, again` : name; $('card').children[1].textContent = again && s.dog && s.place !== 'kennel' ? 'Someone’s left the dog out.' : again ? 'Only one place to hide this time.' : tip; $('card').classList.add('on'); clearTimeout(hide); hide = setTimeout(() => $('card').classList.remove('on'), 4600); }
+function pop(text, x, y, kind = '') { const p = world.screen(x, y), n = document.createElement('b'); n.textContent = text; n.className = kind; n.style.left = `${Math.max(64, Math.min(innerWidth - 64, p.x))}px`; n.style.top = `${p.y}px`; $('pops').append(n); setTimeout(() => n.remove(), 1200); }
 
 function start() {
-  ranked();
-  sound.wake(); s.beam = 0; s.hens = 0; s.held = false; $('hens').textContent = 0; $('panel').hidden = true; document.body.classList.add('playing'); newYard();
+  sound.wake(); board.hide(); s = raid(board.begin()); s.raid = ++raids; moves = []; held = false; was = 0; acc = 0; Object.assign(v, { mode: 'play', since: 0, back: false, escape: 0, cut: true }); $('panel').hidden = true; body.remove('fade'); body.add('playing'); hud(); card(); sound.place(s.place);
+}
+function finish(why) {
+  v.mode = 'over'; v.since = 0; held = false; $('card').classList.remove('on'); if (why === 'dawn') sound.rooster(); else { sound.caught(); navigator.vibrate?.(90); }
+  const record = s.score > best; if (record) { best = s.score; store.set(best); }
+  $('title').textContent = why === 'dawn' ? 'Dawn breaks' : 'Spotted!'; $('text').textContent = `${why === 'dawn' ? 'The rooster gave you away.' : s.place === 'storm' ? 'The lightning lit you up.' : 'He saw you move.'} You got away with ${s.hens === 1 ? '1 hen' : `${s.hens} hens`}${s.eggsTaken ? ` and ${s.eggsTaken === 1 ? '1 egg' : `${s.eggsTaken} eggs`}` : ''}, for ${s.score} ${s.score === 1 ? 'point' : 'points'}. ${record ? 'That’s your best yet.' : `Your best is ${best}.`}`; $('go').textContent = 'Try again';
+  setTimeout(() => { $('panel').hidden = false; body.remove('playing'); $('go').focus({ preventScroll: true }); hud(); board.end(s.score, moves); sound.place('yard'); }, 1500);
+}
+function news(n) {
+  v.news.push(n); const x = world?.spot(s.x) ?? 0;
+  if (n.what === 'warn') s.place === 'storm' ? sound.rumble() : sound.creak(); if (n.what === 'look') s.place === 'storm' ? sound.thunder() : sound.click(); if (n.what === 'hm') sound.hm();
+  if (n.what === 'crunch') { sound.crunch(); pop('Crunch!', x, 1.7, 'bad'); } if (n.what === 'bark') { sound.bark(); pop('Woof!', world.spot(s.dog.x), 2.2, 'bad'); }
+  if (n.what === 'egg') { sound.egg(); pop('+1 egg', x, 1.9); } if (n.what === 'phew') { sound.phew(); pop('Phew! +1', x, 2.1, 'good'); }
+  if (n.what === 'hen') { v.mode = 'home'; v.since = 0; v.back = true; held = false; was = 0; sound.cluck(); sound.win(n.gold); pop(n.gold ? `Golden hen! +${n.points}` : `+${n.points}`, x - 0.5, 2.2, n.gold ? 'gold' : ''); }
+  if (n.what === 'enter') { s.raid = ++raids; Object.assign(v, { mode: 'play', since: 0, back: false, escape: 0, cut: true }); body.remove('fade'); card(); sound.place(s.place); if (s.cow) sound.moo(); }
+  if (n.what === 'caught' || n.what === 'dawn') finish(n.what); if (n.points) hud();
 }
 
-function over(title, text) {
-  board.end(s.hens, moves);
-  s.mode = 'caught'; s.since = 0; s.held = false;
-  const record = s.hens > s.best;
-  if (record) { s.best = s.hens; store.set(s.best); $('best').textContent = s.best; }
-  $('title').textContent = title;
-  $('text').textContent = `${text} ${s.hens === 1 ? 'You got away with 1 hen' : `You got away with ${s.hens} hens`}${record ? ', your best yet.' : '.'}`;
-  $('go').textContent = 'Try again';
-  setTimeout(() => { $('panel').hidden = false; document.body.classList.remove('playing'); $('go').focus({ preventScroll: true }); }, 1500);
-}
-
-const hidden = () => s.bushes.some((b) => Math.abs(b - s.x) < 0.045);
-
-function step(dt) {
-  s.since += dt;
-  s.beam += ((s.torch === 'look' ? 1 : 0) - s.beam) * Math.min(1, dt * 13);
-  if (s.mode === 'home') { // a little lap of honour before the next yard
-    s.v = 1; s.escape -= dt * 5.5; s.torch = 'away';
-    if (s.since > 1.5) { document.body.classList.add('fade'); } if (s.since > 1.85) { newYard(); s.cut = true; document.body.classList.remove('fade'); }
-    return;
-  }
-  if (s.mode !== 'play') { s.v *= Math.max(0, 1 - dt * 12); return; }
-
-  s.v += ((s.held ? 1 : 0) - s.v) * Math.min(1, dt * TUNE.accel);
-  s.x += s.v * TUNE.speed * dt;
-  s.stride += s.v * dt; if (s.stride > 0.19) { s.stride = 0; sound.step(s.x * 1.2 - 0.7); }
-  s.dawn -= dt;
-  $('dawn').style.transform = `scaleX(${Math.max(0, s.dawn / TUNE.night)})`;
-
-  s.timer -= dt;
-  if (s.timer <= 0) {
-    if (s.torch === 'away') { s.torch = 'warn'; s.timer = TUNE.warn; sound.creak(); }
-    else if (s.torch === 'warn') { s.torch = 'look'; s.timer = between(TUNE.look(s.hens)); sound.click(); }
-    else { s.torch = 'away'; s.timer = between(TUNE.away(s.hens)); }
-  }
-  if (s.torch === 'look' && s.beam > 0.75 && s.v > TUNE.caughtSpeed && !hidden()) { sound.caught(); return over('Spotted!', 'He saw you move.'); }
-  if (s.dawn <= 0) { sound.rooster(); return over('Dawn breaks', 'The rooster gave you away.'); }
-  if (s.x >= 1) { s.hens += 1; $('hens').textContent = s.hens; s.mode = 'home'; s.since = 0; s.back = true; s.held = false; sound.cluck(); sound.win(); }
-}
-
-let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (pause.on) { world?.draw(s, 0); return; }
-  for (acc += dt; acc >= TICK; acc -= TICK) { if (s.mode === 'play' && Number(s.held) !== (moves.at(-1)?.[1] ?? 0)) moves.push([ticks, Number(s.held)]); step(TICK); ticks++; }
-  sound.hold(s.mode === 'play' ? s.torch : 'away'); world?.draw(s, dt);
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (pause.on) { world?.draw(s, v, 0); return; }
+  for (acc += dt; acc >= DT; acc -= DT) {
+    v.since += DT;
+    if (v.mode === 'play' || v.mode === 'home') {
+      const down = v.mode === 'play' && held ? 1 : 0; if (v.mode === 'play' && down !== was) { moves.push([s.t, down]); was = down; }
+      s.step(down); for (const n of s.news) news(n); if (v.mode === 'home') { v.escape -= DT * 5.5; if (v.since > 1.6) body.add('fade'); if (v.since > 1.95 && v.ready !== s.hens) { v.ready = s.hens; world?.prepare(PLACES[s.hens % PLACES.length]); } }
+      if (v.mode === 'play') { stride += s.v * DT; if (stride > 0.19) { stride = 0; sound.step(s.x * 1.2 - 0.7, s.place === 'snow' ? 'snow' : s.leaves.some(([a, b]) => s.x > a && s.x < b) ? 'leaves' : ''); } }
+    } else if (v.mode === 'over') { s.beam += (1 - s.beam) * Math.min(1, DT * 13); s.v *= 1 - Math.min(1, DT * 12); }
+  }
+  if (v.mode === 'play') $('dawn').style.transform = `scaleX(${Math.max(0, s.dawn / s.night)})`;
+  sound.hold(v.mode === 'play' ? s.torch : 'away'); v.held = held; world?.draw(s, v, dt); v.news.length = 0;
 }
-const pause = pausing({ can: () => s.mode === 'play' || s.mode === 'home', change: () => { s.held = false; } });
+const pause = pausing({ can: () => v.mode === 'play' || v.mode === 'home', change: () => { held = false; } });
 requestAnimationFrame(frame);
 
 // ---------- input: one button, however you like to press it ----------
-const canvas = $('stage'), hold = (on) => { if (s.mode === 'play') s.held = on; };
-canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); hold(true); });
-addEventListener('pointerup', () => hold(false));
-addEventListener('pointercancel', () => hold(false));
-addEventListener('blur', () => hold(false));
+const hold = (on) => { if (v.mode === 'play') held = on; };
+canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); hold(true); }); addEventListener('pointerup', () => hold(false)); addEventListener('pointercancel', () => hold(false)); addEventListener('blur', () => hold(false));
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('keydown', (e) => { if (e.code === 'Space' && s.mode === 'play') { e.preventDefault(); hold(true); } });
-addEventListener('keyup', (e) => { if (e.code === 'Space') hold(false); });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && v.mode !== 'title' && v.mode !== 'over') { e.preventDefault(); hold(true); } }); addEventListener('keyup', (e) => { if (e.code === 'Space') hold(false); });
 $('go').addEventListener('click', start);
 $('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); }); if (sound.isMuted()) $('sound').textContent = 'Sound off';
-
-window.__game = s; // handy for tuning from the console
+window.__game = { get s() { return s; }, get moves() { return moves; }, v, world, start, hold, news };

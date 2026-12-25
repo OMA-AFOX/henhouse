@@ -6,24 +6,21 @@ body {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-.home, .hud { position: fixed; top: calc(16px + env(safe-area-inset-top)); font-size: 14px; }
-.home { left: 18px; color: #c9d3f5; text-decoration: none; padding: 6px 0; }
-.home:hover { color: #fff; }
-.hud { right: 18px; display: flex; gap: 18px; color: #c9d3f5; padding: 6px 0; pointer-events: none; }
-.hud b { color: #ffb347; font-size: 17px; }
+.home, .corner { position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); font-size: 15px; } .home { left: 18px; color: #e3e8ff; text-decoration: none; padding: 6px 0; text-shadow: 0 1px 6px #0b1030aa; } .corner { right: 18px; display: flex; gap: 20px; } .corner button { all: unset; cursor: pointer; padding: 6px 0; color: #e3e8ff; text-shadow: 0 1px 6px #0b1030aa; touch-action: manipulation; } :is(.home, .corner button):hover { color: #fff; } .corner button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.tally { position: fixed; z-index: 2; left: 17px; top: calc(48px + env(safe-area-inset-top)); display: flex; flex-direction: column; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 3px 18px #0b1030aa; } #score { font-size: clamp(54px, 9vh, 78px); line-height: .95; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; } #best { font-size: 15px; color: #ffd98a; padding-left: 3px; } .playing .tally { opacity: 1; }
+#card { position: fixed; z-index: 2; left: 0; right: 0; margin: 0 auto; bottom: calc(52px + env(safe-area-inset-bottom)); width: fit-content; max-width: min(90vw, 480px); text-align: center; padding: 12px 22px 14px; border-radius: 14px; background: #141a45e8; opacity: 0; transform: translateY(12px); transition: .35s; pointer-events: none; } #card.on { opacity: 1; transform: none; } #card b { display: block; font-size: 25px; line-height: 1.15; color: #ffc46b; letter-spacing: -.01em; } #card span { font-size: 18px; }
+#pops b { position: fixed; z-index: 2; transform: translate(-50%, -50%); font-size: 25px; font-weight: 800; color: #fff6e0; text-shadow: 0 2px 12px #0b1030cc; white-space: nowrap; animation: up 1.2s ease-out forwards; pointer-events: none; } #pops .good { color: #8dffce; } #pops .bad { color: #ff9a7a; } #pops .gold { color: #ffd35c; font-size: 36px; } @keyframes up { from { opacity: 0; margin-top: 16px; } 15% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; margin-top: -58px; } }
 .dawn {
   position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); width: min(320px, 70vw); height: 8px;
   transform: translateX(-50%); border-radius: 8px; background: rgba(0, 0, 0, .35); overflow: hidden; pointer-events: none;
 }
 .dawn i { display: block; height: 100%; width: 100%; border-radius: 8px; background: linear-gradient(90deg, #ff8a4c, #ffd27a); transform-origin: left; }
-.hud button { all: unset; cursor: pointer; pointer-events: auto; }
-.hud button:hover { color: #fff; }
 .dawn { opacity: 0; transition: opacity .4s; }
 .playing .dawn { opacity: 1; }
 body::after { content: ""; position: fixed; inset: 0; background: #070b1c; opacity: 0; transition: opacity .32s; pointer-events: none; }
 body.fade::after { opacity: 1; }
 .panel {
-  position: fixed; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 13vh 0 max(9vh, 60px);
+  position: fixed; z-index: 2; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 13vh 0 max(9vh, 60px);
   display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; text-shadow: 0 2px 14px rgba(8, 12, 34, .85);
 }
 .panel > * { pointer-events: auto; }
