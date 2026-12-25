@@ -2,6 +2,7 @@
 // Progress runs from 0 (the fence) to 1 (the hens), so every screen shape is equally hard.
 import { makeScene } from './scene.js';
 import * as sound from './sound.js';
+import { pausing } from './pause.js';
 import { arcade } from './scores.js';
 
 // Every run starts from one random number and keeps a list of moves, so the scoreboard can play it again to check it.
@@ -89,10 +90,12 @@ function step(dt) {
 
 let last = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (pause.on) { world?.draw(s, 0); return; }
   for (acc += dt; acc >= TICK; acc -= TICK) { if (s.mode === 'play' && Number(s.held) !== (moves.at(-1)?.[1] ?? 0)) moves.push([ticks, Number(s.held)]); step(TICK); ticks++; }
-  sound.hold(s.mode === 'play' ? s.torch : 'away'); world?.draw(s, dt); requestAnimationFrame(frame);
+  sound.hold(s.mode === 'play' ? s.torch : 'away'); world?.draw(s, dt);
 }
+const pause = pausing({ can: () => s.mode === 'play' || s.mode === 'home', change: () => { s.held = false; } });
 requestAnimationFrame(frame);
 
 // ---------- input: one button, however you like to press it ----------
