@@ -197,7 +197,7 @@ export function makeScene(canvas) {
     if (v.mode === 'title') { want.pos.set(tall ? -12.6 : -10.8, tall ? 1.7 : 1.2, tall ? 5.2 : 4.6); want.look.set(tall ? -5.2 : -4.6, tall ? 1.3 : 1.75, -0.6); want.fov = tall ? 50 : 40; }
     else if (v.mode === 'over') { want.pos.set(fx - (tall ? 5 : 2.4), tall ? 2.4 : 1.7, tall ? 5.2 : 4.6); want.look.set(fx + (tall ? 1.4 : 0.9), tall ? 1.7 : 1.35, tall ? -0.5 : 0); want.fov = tall ? 52 : 40; }
     else if (tall) { want.pos.set(fx - 6.2, 4.4, 2.0); want.look.set(fx + 6.5, 0.7, -0.75); want.fov = 54; }
-    else { const reach = Math.max(11.6, 8.9 / (Math.tan((34 * Math.PI) / 360) * wide)); want.pos.set(-0.2 + fx * 0.2, 3.0 + reach * 0.08, reach); want.look.set(1.1 + fx * 0.09, 2.45, -0.8); want.fov = 34; }
+    else { const reach = Math.max(11.6, 9.7 / (Math.tan((34 * Math.PI) / 360) * wide)); want.pos.set(-0.2 + fx * 0.2, 3.0 + reach * 0.08, reach); want.look.set(1.1 + fx * 0.09, 2.45, -0.8); want.fov = 34; }
   }
 
   /** `s` is the game, `v` is where the show has got to: { mode, since, back, escape, cut } */
